@@ -585,8 +585,8 @@
                 <li class="task{% if todo.done %} done{% endif %}">
                     <form action="{{ url_for('toggle', idx=todo.task_idx) }}" method="post">
                         <button class="toggle-button" type="submit"
-                                aria-label="{% if todo.done %}Označiť ako nesplnenú{% else %}Označiť ako splnenú{% endif %}">
-                            {% if todo.done %}Znovu otvoriť{% else %}Dokončiť{% endif %}
+                                aria-label="{% if todo.done %}Obnoviť úlohu{% else %}Označiť ako splnenú{% endif %}">
+                            {% if todo.done %}↻{% else %}✓{% endif %}
                         </button>
                     </form>
                     <div class="task-content">
@@ -596,7 +596,7 @@
                         {% endif %}
                         {% if todo.due_at %}
                             <time class="due-date" datetime="{{ todo.due_at|replace(' ', 'T') }}">
-                                Termín: {{ todo.due_at|format_due_at }}
+                                {{ todo.due_at|format_due_at }}
                             </time>
                         {% endif %}
                         {% if todo.location %}
@@ -612,9 +612,10 @@
                                 data-text="{{ todo.text }}" data-due-at="{{ todo.due_at }}"
                                 data-description="{{ todo.description }}" data-location="{{ todo.location }}"
                                 data-url="{{ todo.url }}"
-                                aria-label="Upraviť úlohu: {{ todo.text }}">Upraviť</button>
+                                aria-label="Upraviť úlohu: {{ todo.text }}">✎</button>
                         <form action="{{ url_for('delete', idx=todo.task_idx) }}" method="post">
-                            <button class="delete-button" type="submit">Odstrániť</button>
+                            <button class="delete-button" type="submit"
+                                    aria-label="Odstrániť úlohu: {{ todo.text }}">×</button>
                         </form>
                     </div>
                 </li>
@@ -988,10 +989,14 @@
             const editButton = document.createElement("button");
             editButton.type = "button";
             editButton.className = "day-task-edit";
-            editButton.textContent = "Upraviť";
+            editButton.textContent = "✎";
+            editButton.setAttribute("aria-label", `Upraviť úlohu: ${task.text}`);
             editButton.dataset.editAction = task.edit_url;
             editButton.dataset.text = task.text;
             editButton.dataset.dueAt = task.due_at;
+            editButton.dataset.description = task.description || "";
+            editButton.dataset.location = task.location || "";
+            editButton.dataset.url = task.url || "";
             editButton.addEventListener("click", () => {
                 taskToEditAfterDayView = editButton;
                 dayView.close();

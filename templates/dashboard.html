@@ -67,25 +67,6 @@
                 </button>
             </header>
 
-            <section class="welcome-card" aria-labelledby="welcome-title">
-                <div class="welcome-copy">
-                    <p class="welcome-kicker">TVOJ DEŇ, TVOJE TEMPO</p>
-                    <h2 id="welcome-title">Urob si priestor na to dôležité.</h2>
-                    <p>Máš pred sebou {% if active_count == 1 %}1 otvorenú úlohu{% elif active_count < 5 %}{{ active_count }} otvorené úlohy{% else %}{{ active_count }} otvorených úloh{% endif %}. Začni tým najbližším.</p>
-                    <a class="welcome-link" href="{{ url_for('tasks') }}">Pozrieť všetky úlohy <span aria-hidden="true">→</span></a>
-                </div>
-                <div class="welcome-art" aria-hidden="true">
-                    <div class="art-card art-card--back"></div>
-                    <div class="art-card art-card--front">
-                        <span class="art-check"></span><span class="art-line art-line--long"></span>
-                        <span class="art-check art-check--done">✓</span><span class="art-line"></span>
-                        <span class="art-check"></span><span class="art-line art-line--short"></span>
-                    </div>
-                    <span class="art-spark art-spark--one">✦</span>
-                    <span class="art-spark art-spark--two">✦</span>
-                </div>
-            </section>
-
             <section class="overview-section" aria-labelledby="overview-title">
                 <div class="section-heading">
                     <div>
@@ -108,7 +89,6 @@
                             <span class="summary-count">{{ today_count }}</span>
                         </div>
                         <h3>Dnes</h3>
-                        <p>Úlohy s dnešným termínom</p>
                     </a>
 
                     <a class="summary-card summary-card--orange" href="{{ url_for('tasks', view='scheduled') }}">
@@ -122,7 +102,6 @@
                             <span class="summary-count">{{ scheduled_count }}</span>
                         </div>
                         <h3>Naplánované</h3>
-                        <p>Otvorené úlohy s termínom</p>
                     </a>
 
                     <a class="summary-card summary-card--purple" href="{{ url_for('tasks', view='all') }}">
@@ -138,7 +117,6 @@
                             <span class="summary-count">{{ total_count }}</span>
                         </div>
                         <h3>Všetky úlohy</h3>
-                        <p>Celý tvoj zoznam na jednom mieste</p>
                     </a>
 
                     <a class="summary-card summary-card--green" href="{{ url_for('tasks', view='completed') }}">
@@ -152,7 +130,6 @@
                             <span class="summary-count">{{ completed_count }}</span>
                         </div>
                         <h3>Dokončené</h3>
-                        <p>Hotové veci, na ktoré môžeš byť hrdý</p>
                     </a>
                 </div>
             </section>
@@ -251,10 +228,20 @@
                 <span>Dátum</span>
                 <input type="date" name="due_date">
             </label>
-            <label class="dialog-field">
-                <span>Čas</span>
-                <input type="time" name="due_time" step="300">
-            </label>
+            <div class="dialog-field dialog-time-field">
+                <div class="time-slider-heading">
+                    <span>Čas</span>
+                    <output id="dashboard-time-display" aria-live="polite">09:00</output>
+                </div>
+                <div class="time-wheel-picker" role="group" aria-label="Nastavenie času">
+                    <div class="time-wheel" id="dashboard-hour-wheel" role="listbox"
+                         aria-label="Hodina" tabindex="0"></div>
+                    <span class="time-wheel-separator" aria-hidden="true">:</span>
+                    <div class="time-wheel" id="dashboard-minute-wheel" role="listbox"
+                         aria-label="Minúty" tabindex="0"></div>
+                </div>
+                <input type="hidden" name="due_time" value="09:00">
+            </div>
             <label class="dialog-field">
                 <span>Miesto</span>
                 <input type="text" name="location" placeholder="Kde sa to uskutoční?">
@@ -274,11 +261,100 @@
         const dashboardAddForm = addDialog.querySelector("form");
         const dashboardDate = dashboardAddForm.elements.due_date;
         const dashboardTime = dashboardAddForm.elements.due_time;
-        document.querySelectorAll("[data-open-dashboard-add]").forEach((button) => {
-            button.addEventListener("click", () => {
-                addDialog.showModal();
-                addDialog.querySelector('[name="todo"]').focus();
+        const dashboardTimeDisplay = document.getElementById("dashboard-time-display");
+        const dashboardHourWheel = document.getElementById("dashboard-hour-wheel");
+        const dashboardMinuteWheel = document.getElementById("dashboard-minute-wheel");
+        const wheelRowHeight = 36;
+        const timeParts = {
+            hour: { value: 9, wheel: dashboardHourWheel, options: 24 },
+            minute: { value: 0, wheel: dashboardMinuteWheel, options: 12 },
+        };
+
+        function formatWheelValue(part, value) {
+            return String(part === "minute" ? value * 5 : value).padStart(2, "0");
+        }
+
+        function renderTimeWheel(part) {
+            const timePart = timeParts[part];
+            for (let value = 0; value < timePart.options; value += 1) {
+                const option = document.createElement("div");
+                option.className = "time-wheel-option";
+                option.setAttribute("role", "option");
+                option.dataset.value = String(value);
+                option.textContent = formatWheelValue(part, value);
+                timePart.wheel.append(option);
+            }
+            timePart.wheel.scrollTop = timePart.value * wheelRowHeight;
+            updateTimeWheelOptions(part);
+        }
+
+        function updateTimeWheelOptions(part) {
+            const timePart = timeParts[part];
+            timePart.wheel.querySelectorAll(".time-wheel-option").forEach((option, index) => {
+                const isSelected = index === timePart.value;
+                option.classList.toggle("is-selected", isSelected);
+                option.setAttribute("aria-selected", String(isSelected));
             });
+        }
+
+        function updateDashboardTime() {
+            const hour = formatWheelValue("hour", timeParts.hour.value);
+            const minute = formatWheelValue("minute", timeParts.minute.value);
+            const time = `${hour}:${minute}`;
+            dashboardTime.value = time;
+            dashboardTimeDisplay.value = time;
+        }
+
+        function setTimeWheelValue(part, value) {
+            const timePart = timeParts[part];
+            timePart.value = ((value % timePart.options) + timePart.options) % timePart.options;
+            timePart.wheel.scrollTop = timePart.value * wheelRowHeight;
+            updateTimeWheelOptions(part);
+            updateDashboardTime();
+        }
+
+        function connectTimeWheel(part) {
+            const timePart = timeParts[part];
+            let scrollTimer;
+            timePart.wheel.addEventListener("scroll", () => {
+                window.clearTimeout(scrollTimer);
+                scrollTimer = window.setTimeout(() => {
+                    setTimeWheelValue(part, Math.round(timePart.wheel.scrollTop / wheelRowHeight));
+                }, 70);
+            }, { passive: true });
+            timePart.wheel.addEventListener("click", (event) => {
+                const option = event.target.closest(".time-wheel-option");
+                if (option) {
+                    setTimeWheelValue(part, Number(option.dataset.value));
+                }
+            });
+            timePart.wheel.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setTimeWheelValue(part, timePart.value + (event.key === "ArrowDown" ? 1 : -1));
+                } else if (event.key === "Home" || event.key === "End") {
+                    event.preventDefault();
+                    setTimeWheelValue(part, event.key === "Home" ? 0 : timePart.options - 1);
+                }
+            });
+        }
+
+        function showDashboardAddDialog() {
+            addDialog.showModal();
+            window.requestAnimationFrame(() => {
+                for (const timePart of Object.values(timeParts)) {
+                    timePart.wheel.scrollTop = timePart.value * wheelRowHeight;
+                }
+            });
+            addDialog.querySelector('[name="todo"]').focus();
+        }
+
+        renderTimeWheel("hour");
+        renderTimeWheel("minute");
+        connectTimeWheel("hour");
+        connectTimeWheel("minute");
+        document.querySelectorAll("[data-open-dashboard-add]").forEach((button) => {
+            button.addEventListener("click", showDashboardAddDialog);
         });
         document.getElementById("close-dashboard-add").addEventListener("click", () => addDialog.close());
         document.getElementById("cancel-dashboard-add").addEventListener("click", () => addDialog.close());
@@ -289,25 +365,13 @@
         });
         dashboardAddForm.addEventListener("submit", (event) => {
             dashboardDate.setCustomValidity("");
-            dashboardTime.setCustomValidity("");
-            if (Boolean(dashboardDate.value) !== Boolean(dashboardTime.value)) {
-                const message = dashboardDate.value
-                    ? "Zadaj aj čas úlohy."
-                    : "Zadaj aj dátum úlohy.";
-                (dashboardDate.value ? dashboardTime : dashboardDate).setCustomValidity(message);
-                event.preventDefault();
-                dashboardAddForm.reportValidity();
-                return;
-            }
             dashboardAddForm.elements.due_at.value = dashboardDate.value && dashboardTime.value
                 ? `${dashboardDate.value}T${dashboardTime.value}`
                 : "";
         });
         dashboardDate.addEventListener("input", () => dashboardDate.setCustomValidity(""));
-        dashboardTime.addEventListener("input", () => dashboardTime.setCustomValidity(""));
         if ({{ "true" if open_add_dialog else "false" }}) {
-            addDialog.showModal();
-            addDialog.querySelector('[name="todo"]').focus();
+            showDashboardAddDialog();
         }
     </script>
 </body>

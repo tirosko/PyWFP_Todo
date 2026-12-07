@@ -1,7 +1,7 @@
-1;2026-11-23T15:30;Programovanie Jakub
-1;2026-11-25T10:55;Test
-0;2026-12-03T18:00;Koncert Agi
-0;2026-11-26T16:30;Orientačný beh
-1;2026-11-28T22:55;test
-1;2026-11-25T15:15;test
-0;2026-11-24T08:00;nakupit
+{"text": "Programovanie Jakub", "done": false, "due_at": "2026-11-23T15:30", "description": "", "location": "", "url": ""}
+{"text": "Koncert Agi", "done": true, "due_at": "2026-12-03T18:00", "description": "", "location": "", "url": ""}
+{"text": "Orientačný beh", "done": true, "due_at": "2026-11-26T16:30", "description": "", "location": "", "url": ""}
+{"text": "test", "done": true, "due_at": "2026-11-28T22:55", "description": "", "location": "", "url": ""}
+{"text": "test", "done": false, "due_at": "2026-11-25T15:15", "description": "", "location": "", "url": ""}
+{"text": "nakupit", "done": false, "due_at": "2026-11-24T08:00", "description": "", "location": "", "url": ""}
+{"text": "skola", "done": false, "due_at": "", "description": "", "location": "", "url": ""}

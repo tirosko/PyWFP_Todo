@@ -170,7 +170,9 @@ def tasks():
         for idx, todo in enumerate(todos)
         if is_visible(todo)
     ]
-    display_todos.sort(key=lambda todo: (not todo["due_at"], todo["due_at"]))
+    display_todos.sort(
+        key=lambda todo: (todo["done"], not todo["due_at"], todo["due_at"])
+    )
     schedule_tasks = [
         {
             **todo,
