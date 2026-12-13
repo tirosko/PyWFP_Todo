@@ -1,14 +1,15 @@
-from datetime import datetime
 import json
 import os
-from urllib.parse import urlsplit
 import webbrowser
+from datetime import datetime
 from threading import Timer
+from urllib.parse import urlsplit
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 app.config["TODO_FILE"] = os.path.join(app.root_path, "tasks.txt")
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 
 def load_todos():
@@ -67,8 +68,7 @@ def format_due_at(value):
 
 def save_todos(todos):
     with open(app.config["TODO_FILE"], "w", encoding="utf-8") as tasks_file:
-        for todo in todos:
-            tasks_file.write(f"{json.dumps(todo, ensure_ascii=False)}\n")
+        tasks_file.writelines(f"{json.dumps(todo, ensure_ascii=False)}\n" for todo in todos)
 
 
 def parse_due_at(due_at):
@@ -91,6 +91,11 @@ def parse_task_url(value):
     if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname:
         abort(400, description="URL musí začínať na http:// alebo https://.")
     return value
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return app.send_static_file("favicon.ico")
 
 
 @app.route("/")

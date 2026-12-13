@@ -16,4 +16,8 @@ Pri pridávaní úlohy môžeš voliteľne zadať termín dokončenia v slovensk
 Ak je úloh viac ako tri, zoznam úloh sa dá posúvať. Tlačidlom **Upraviť** pri úlohe sa jej názov a termín načítajú do formulára hore, kde môžeš zmeny uložiť alebo úpravu zrušiť.
 V kalendári sú dni s naplánovanými úlohami farebne označené; tlačidlom so šípkou pri dni otvoríš samostatný denný plán. Časová os zobrazuje hodiny od 6:00 do 22:00, úlohy môžeš medzi hodinami presúvať potiahnutím a ich minúty zostanú zachované.
 
+## Alternatíva bez Flasku
+
+V priečinku [`web_standalone`](./web_standalone/) je samostatná verzia postavená na HTML, CSS a JavaScripte. Spustíš ju dvojklikom na `web_standalone\spustit.bat`. Používa iba Python štandardnú knižnicu na servovanie statických súborov; Flask sa na spustenie nepoužíva. Údaje sa ukladajú do úložiska aktuálneho prehliadača a dajú sa importovať/exportovať. Podrobnosti a obmedzenia sú v [`web_standalone/README.md`](./web_standalone/README.md).
+
 

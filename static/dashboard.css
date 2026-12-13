@@ -72,9 +72,9 @@ a {
     height: 30px;
     place-items: center;
     border-radius: 9px;
-    background: linear-gradient(145deg, #ff9a4a, #f06455);
+    background: #297c71;
     color: #fff;
-    box-shadow: 0 3px 9px #f0645530;
+    box-shadow: 0 3px 9px #297c7130;
 }
 
 .brand-mark svg {

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="sk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6f8">
+    <title>Plánovač úloh</title>
+    <link rel="icon" type="image/svg+xml" href="../static/favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <main class="app-shell">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">OSOBNÝ PLÁNOVAČ</p>
+                <h1>Moje úlohy</h1>
+                <p class="intro">Jednoduchý plánovač bez Flasku. Údaje zostávajú v tomto prehliadači.</p>
+            </div>
+            <nav class="data-actions" aria-label="Správa dát">
+                <button class="button button-secondary" id="import-button" type="button">Importovať</button>
+                <button class="button button-secondary" id="export-button" type="button">Exportovať zálohu</button>
+                <input id="import-file" type="file" accept=".txt,.json,application/json,text/plain" hidden>
+            </nav>
+        </header>
+
+        <section class="summary-grid" aria-label="Prehľad úloh">
+            <article class="summary-card">
+                <span>Všetky úlohy</span>
+                <strong id="total-count">0</strong>
+            </article>
+            <article class="summary-card">
+                <span>Aktívne</span>
+                <strong id="active-count">0</strong>
+            </article>
+            <article class="summary-card">
+                <span>Po termíne</span>
+                <strong id="overdue-count">0</strong>
+            </article>
+            <article class="summary-card">
+                <span>Dokončené</span>
+                <strong id="completed-count">0</strong>
+            </article>
+        </section>
+
+        <section class="panel" aria-labelledby="form-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SPRÁVA ÚLOH</p>
+                    <h2 id="form-title">Pridať úlohu</h2>
+                </div>
+                <button class="text-button" id="cancel-edit" type="button" hidden>Zrušiť úpravu</button>
+            </div>
+            <form id="task-form">
+                <div class="form-grid">
+                    <label class="field field-wide">
+                        <span>Názov úlohy <b aria-hidden="true">*</b></span>
+                        <input id="task-text" name="text" type="text" maxlength="240" required
+                               placeholder="Čo treba urobiť?">
+                    </label>
+                    <label class="field">
+                        <span>Dátum</span>
+                        <input id="task-date" name="date" type="date">
+                    </label>
+                    <label class="field">
+                        <span>Čas (5-minútové intervaly)</span>
+                        <input id="task-time" name="time" type="time" step="300">
+                    </label>
+                    <label class="field field-wide">
+                        <span>Popis</span>
+                        <textarea id="task-description" name="description" rows="2" maxlength="2000"
+                                  placeholder="Voliteľné podrobnosti"></textarea>
+                    </label>
+                    <label class="field">
+                        <span>Miesto</span>
+                        <input id="task-location" name="location" type="text" maxlength="240"
+                               placeholder="Voliteľné">
+                    </label>
+                    <label class="field">
+                        <span>Odkaz</span>
+                        <input id="task-url" name="url" type="url" inputmode="url"
+                               placeholder="https://...">
+                    </label>
+                </div>
+                <div class="form-footer">
+                    <p class="required-note">* Povinné pole</p>
+                    <button class="button button-primary" id="save-button" type="submit">Pridať úlohu</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel task-panel" aria-labelledby="list-title">
+            <div class="section-heading list-heading">
+                <div>
+                    <p class="eyebrow">ZOZNAM</p>
+                    <h2 id="list-title">Všetky úlohy</h2>
+                </div>
+                <label class="filter-field">
+                    <span class="visually-hidden">Filtrovať úlohy</span>
+                    <select id="task-filter">
+                        <option value="all">Všetky</option>
+                        <option value="today">Dnes</option>
+                        <option value="scheduled">Naplánované</option>
+                        <option value="overdue">Po termíne</option>
+                        <option value="completed">Dokončené</option>
+                    </select>
+                </label>
+            </div>
+            <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+            <ul id="task-list" class="task-list" aria-live="polite"></ul>
+            <p id="empty-message" class="empty-message" hidden>Zatiaľ tu nie sú žiadne úlohy.</p>
+        </section>
+
+        <footer class="app-footer">
+            <p>Dáta sú uložené v tomto prehliadači. Pravidelne si stiahni zálohu, ak o úlohy nechceš prísť.</p>
+            <p>Bez synchronizácie medzi zariadeniami. Import/export pracuje so súbormi JSON a `tasks.txt`.</p>
+        </footer>
+    </main>
+</body>
+</html>
