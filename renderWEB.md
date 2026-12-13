@@ -29,6 +29,7 @@ Tento návod opisuje nasadenie Flask aplikácie z tohto repozitára na Render. R
    ```powershell
    gunicorn app:app --bind 127.0.0.1:8000
    ```
+
 4. **Súbory aplikácie.** Skontroluj, že `app.py`, `requirements.txt`, priečinky `templates` a `static` sú súčasťou repozitára.
 
 ## Nasadenie krok za krokom
