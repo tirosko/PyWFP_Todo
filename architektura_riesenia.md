@@ -9,7 +9,7 @@ Ostatné Python súbory používajúce Flask sú samostatné ukážky alebo alte
 ## Súbory používajúce Flask
 
 | Súbor | Úloha |
-|---|---|
+| ----- | --- |
 | `app.py` | Hlavná Todo aplikácia; routy, spracovanie úloh, vykreslenie šablón a ukladanie do `tasks.txt`. |
 | `app_model.py` | Samostatná ukážka Flasku s Flask-SQLAlchemy a SQLite. |
 | `app_final.py` | Jednoduchšia Todo ukážka, ktorá uchováva úlohy v pamäti procesu. |
@@ -76,7 +76,7 @@ flowchart LR
 ### Hlavné routy v `app.py`
 
 | Cesta | Metóda | Účel |
-|---|---|---|
+| ----- | ------ | ---- |
 | `/` | GET | Dashboard, súhrn úloh a najbližšie naplánované úlohy. |
 | `/tasks` | GET | Zoznam úloh; filter sa určuje parametrom `view`. |
 | `/add` | POST | Pridá úlohu a presmeruje na dashboard alebo zoznam. |
@@ -93,3 +93,18 @@ flowchart LR
 - `load_todos()` načítava úlohy zo súboru `tasks.txt`; `save_todos()` ich zapisuje späť.
 - Pridávanie, úprava, preplánovanie, prepínanie stavu a mazanie sú POST operácie. Po úspešnej zmene aplikácia presmeruje prehliadač na príslušný zoznam.
 - `app_model.py` a ostatné ukážkové súbory majú vlastné Flask aplikácie a spúšťajú sa samostatne, napríklad `python app_model.py` alebo `flask --app app_r run --debug`.
+
+## Použité Flask a Jinja šablóny
+
+Flask používa na vykresľovanie HTML šablón Jinja. Hlavná aplikácia volá `render_template()` z Flasku:
+
+| Šablóna | Použitie |
+| ------- | -------- |
+| `templates/dashboard.html` | Dashboard pre `GET /`; dostáva súhrnné počty, dnešný dátum a najbližšie úlohy. |
+| `templates/index.html` | Zoznam úloh pre `GET /tasks`; dostáva úlohy, názov a filter aktuálneho zoznamu. |
+
+V týchto šablónach sa používajú Jinja premenné (`{{ ... }}`), podmienky a cykly (`{% if %}`, `{% for %}`), ako aj filtre. Odkazy na routy a statické súbory sa vytvárajú cez Flaskov pomocník `url_for()`. Okrem vstavaných Jinja filtrov, napríklad `length`, `replace` a `tojson`, aplikácia registruje vlastný filter `format_due_at` na formátovanie termínu úlohy. Automatické escapovanie HTML chráni bežné vypisovanie hodnôt z úloh.
+
+Šablóny momentálne nepoužívajú dedenie (`{% extends %}` a `{% block %}`) ani opakovane vkladané časti (`{% include %}`). Obe stránky majú vlastnú HTML štruktúru a navigáciu, preto by bolo vhodné zvážiť spoločnú `base.html` s blokmi pre titulok, obsah, štýly a skripty. Zdieľanú navigáciu alebo opakované časti rozhrania by bolo možné vyčleniť do `{% include %}` alebo Jinja makier. Znížilo by to duplicitu a uľahčilo úpravy; pri rozdielnom rozložení stránok by však spoločné mali zostať len skutočne zdieľané časti.
+
+Ako ďalšie zlepšenie možno doplniť vlastné `404.html` a `400.html` šablóny pre chyby, ktoré aplikácia vracia cez `abort()`. Ostatné HTML súbory v `templates/` sú ukážkové alebo nepatria do hlavného toku aplikácie `app.py`.
