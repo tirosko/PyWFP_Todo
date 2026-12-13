@@ -63,7 +63,7 @@ flowchart LR
 ## Čo sa musí zmeniť
 
 | Dnešné riešenie | Náhrada bez Flasku |
-|---|---|
+| --------------- | ------------------ |
 | Flask routy `/` a `/tasks` | Súbory `index.html` a `tasks.html`; navigácia cez obyčajné odkazy. Filter možno držať v query parametri, napr. `tasks.html?view=today`. |
 | Jinja značky `{{ ... }}`, `{% if %}`, `{% for %}` | JavaScript vykreslí dáta do DOM. Štruktúru opakovaných prvkov možno definovať pomocou HTML `<template>`. |
 | `url_for(...)` v šablónach | Relatívne odkazy na stránky a súbory, napr. `tasks.html` alebo `css/dashboard.css`. |
